@@ -30,7 +30,8 @@ kubectl apply -k k8s/alerting
 kubectl rollout status deployment/alertmanager --timeout=60s
 kubectl rollout status deployment/vmalert --timeout=60s
 
-echo "7. Deploying backend secret..."
+echo "7. Deploying backend configuration..."
+kubectl apply -f k8s/backend/configmap.yaml
 kubectl apply -f k8s/backend/secret.yaml
 
 echo "8. Running database migrations..."
@@ -39,8 +40,9 @@ kubectl apply -k k8s/migrate
 kubectl wait --for=condition=complete job/migrate --timeout=60s
 
 echo "9. Deploying backend..."
-kubectl apply -k k8s/backend
-kubectl rollout status deployment/backend --timeout=60s
+kubectl apply -k k8s/strategies/blue-green
+kubectl rollout status deployment/backend-blue --timeout=60s
+kubectl rollout status deployment/backend-green --timeout=60s
 
 echo "10. Deploying frontend..."
 kubectl apply -k k8s/frontend
@@ -63,5 +65,8 @@ kubectl apply -k k8s/gateway
 kubectl wait --for=condition=Programmed \
   gateway/wordbook-gateway \
   -n default --timeout=120s
+
+echo "14. Deploying Canary HTTPRoute..."
+kubectl apply -f k8s/strategies/canary/http-route-90-10.yaml
 
 echo "Successful deployment!"

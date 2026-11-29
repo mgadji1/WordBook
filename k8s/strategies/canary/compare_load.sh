@@ -1,10 +1,11 @@
 #!/bin/bash
 
+GATEWAY_IP=$(kubectl get gateway wordbook-gateway -o jsonpath='{.status.addresses[0].value}')
+
 v1=0
 v2=0
 
 for i in {1..100}; do
-    GATEWAY_IP=$(kubectl get gateway wordbook-gateway -o jsonpath='{.status.addresses[0].value}')
     response=$(curl -s "http://$GATEWAY_IP/")
 
     if [[ "$response" == *'"version":"1.0"'* ]]; then
