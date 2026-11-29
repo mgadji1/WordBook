@@ -3,8 +3,8 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-echo "1. Deleting HTTPRoute..."
-kubectl delete -f k8s/gateway/backend-route.yaml --ignore-not-found
+echo "1. Deleting Canary HTTPRoute..."
+kubectl delete -f k8s/strategies/canary/http-route-90-10.yaml --ignore-not-found
 
 echo "2. Deleting Gateway..."
 kubectl delete -f k8s/gateway/gateway.yaml --ignore-not-found
@@ -27,7 +27,9 @@ echo "7. Deleting frontend..."
 kubectl delete -k k8s/frontend --ignore-not-found
 
 echo "8. Deleting backend..."
-kubectl delete -k k8s/backend --ignore-not-found
+kubectl delete -k k8s/strategies/blue-green --ignore-not-found
+kubectl delete -f k8s/backend/configmap.yaml --ignore-not-found
+kubectl delete -f k8s/backend/secret.yaml --ignore-not-found
 
 echo "9. Deleting migration Job..."
 kubectl delete -k k8s/migrate --ignore-not-found
@@ -46,8 +48,5 @@ kubectl delete -k k8s/postgres --ignore-not-found
 
 echo "14. Deleting VictoriaMetrics..."
 helm uninstall vmsingle --ignore-not-found
-
-echo "15. Deleting strategies containers..."
-kubectl delete -k k8s/strategies/blue-green --ignore-not-found
 
 echo "WordBook has been destroyed!"
